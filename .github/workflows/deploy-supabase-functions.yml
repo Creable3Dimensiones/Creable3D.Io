@@ -1,0 +1,56 @@
+name: Deploy Supabase Edge Functions
+
+on:
+  workflow_dispatch:
+    inputs:
+      generate_vapid_keys:
+        description: Generate VAPID keys for the first setup only
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_PROJECT_REF: wrbtrawsknlcztimnybz
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Generate and save VAPID keys
+        if: inputs.generate_vapid_keys
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          vapid_json="$(npx --yes web-push generate-vapid-keys --json)"
+          public_key="$(printf '%s' "$vapid_json" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>process.stdout.write(JSON.parse(s).publicKey))')"
+          private_key="$(printf '%s' "$vapid_json" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>process.stdout.write(JSON.parse(s).privateKey))')"
+          echo "::add-mask::$public_key"
+          echo "::add-mask::$private_key"
+          umask 077
+          secrets_file="$(mktemp)"
+          trap 'rm -f "$secrets_file"' EXIT
+          printf 'VAPID_PUBLIC_KEY=%s\nVAPID_PRIVATE_KEY=%s\nVAPID_SUBJECT=%s\n' \
+            "$public_key" \
+            "$private_key" \
+            "https://github.com/Creable3Dimensiones/Creable3D.Io" > "$secrets_file"
+          supabase secrets set --env-file "$secrets_file" --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Deploy push-config
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy push-config --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Deploy push-worker
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy push-worker --project-ref "$SUPABASE_PROJECT_REF"
