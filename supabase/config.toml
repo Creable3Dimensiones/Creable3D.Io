@@ -1,0 +1,7 @@
+project_id = "creable3d-io"
+
+[functions.push-config]
+verify_jwt = true
+
+[functions.push-worker]
+verify_jwt = false

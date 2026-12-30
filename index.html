@@ -812,6 +812,30 @@
         .reader-profile-book span { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 0.75rem; }
         .reader-profile-empty { color: var(--text-muted); font-size: 0.78rem; }
         .settings-section { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .settings-section[hidden] { display: none; }
+        .admin-assign-form { display: flex; flex-direction: column; gap: 8px; }
+        .reading-session-list, .reading-club-list, .club-progress-list { display: flex; flex-direction: column; gap: 8px; }
+        .reading-session-item, .reading-club-card, .club-progress-item {
+            padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+            background: var(--bg-input);
+        }
+        .reading-session-item strong, .club-progress-item strong { display: block; }
+        .reading-session-item span, .club-progress-item span { display: block; color: var(--text-secondary); font-size: 0.75rem; }
+        .reading-club-card { display: flex; flex-direction: column; gap: 8px; }
+        .reading-club-card h3 { font-size: 0.95rem; }
+        .club-code-row, .settings-control-row { display: flex; align-items: center; gap: 8px; }
+        .club-code-value { color: var(--accent); font-weight: 800; letter-spacing: 0.1em; }
+        .settings-control-row > * { min-width: 0; }
+        .settings-control-row .text-input { flex: 1; }
+        .accessibility-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-secondary); font-size: 0.82rem; }
+        html[data-font-scale="large"] { font-size: 112.5%; }
+        html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after {
+            animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important; transition-duration: 0.01ms !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
         .finished-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .btn-mini-pill {
             min-height: 28px; padding: 0 10px; border-radius: 999px;
@@ -1116,10 +1140,53 @@
             <section class="settings-section">
                 <h3 class="card-title">Cuenta y sincronización</h3>
                 <p class="modal-subtitle" id="googleSyncStatus">Conectá tu cuenta para sincronizar y participar en Ranking y Social.</p>
+                <p class="modal-subtitle" id="cloudSyncStatus" role="status" aria-live="polite">Progreso guardado solo en este celular.</p>
                 <button type="button" class="btn google-btn" id="googleSyncBtn">
                     <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.74 12.27c0-.85-.07-1.68-.22-2.48H12v4.69h6.59c-.28 1.52-1.14 2.81-2.42 3.67v3.04h3.92c2.29-2.11 3.65-5.22 3.65-8.92z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.92-3.04c-1.08.73-2.47 1.16-4.01 1.16-3.08 0-5.69-2.08-6.62-4.88H1.33v3.07C3.31 21.33 7.36 24 12 24z"/><path fill="#FBBC05" d="M5.38 14.33A7.2 7.2 0 0 1 5 12c0-.81.14-1.6.38-2.33V6.6H1.33A12 12 0 0 0 0 12c0 1.94.46 3.77 1.33 5.4l4.05-3.07z"/><path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.36 0 3.31 2.67 1.33 6.6l4.05 3.07c.93-2.8 3.54-4.88 6.62-4.88z"/></svg>
                     <span id="googleSyncButtonLabel">Conectar con Google</span>
                 </button>
+            </section>
+            <section class="settings-section">
+                <h3 class="card-title">📲 Instalar CREABLE</h3>
+                <p class="modal-subtitle" id="installAppStatus">Podés agregar CREABLE a la pantalla de inicio para abrirla como una app.</p>
+                <button type="button" class="btn btn-secondary" id="installAppBtn">Instalar / agregar a pantalla de inicio</button>
+            </section>
+            <section class="settings-section">
+                <h3 class="card-title">🔔 Notificaciones</h3>
+                <label class="accessibility-setting" for="readingReminderEnabled">
+                    <span>Recordatorio diario de lectura</span>
+                    <input type="checkbox" id="readingReminderEnabled">
+                </label>
+                <label class="input-label" for="readingReminderTime">Horario local</label>
+                <input class="text-input" id="readingReminderTime" type="time" value="20:00">
+                <label class="accessibility-setting" for="commentPushEnabled">
+                    <span>Avisarme cuando comenten mis publicaciones</span>
+                    <input type="checkbox" id="commentPushEnabled" checked>
+                </label>
+                <button type="button" class="btn btn-primary" id="savePushPreferencesBtn">Guardar y activar notificaciones</button>
+                <button type="button" class="btn btn-secondary" id="disablePushBtn">Desactivar en este dispositivo</button>
+                <p class="modal-subtitle" id="pushPreferencesStatus" role="status" aria-live="polite">Las notificaciones push requieren permiso del navegador y configuración del servidor.</p>
+            </section>
+            <section class="settings-section">
+                <h3 class="card-title">♿ Accesibilidad</h3>
+                <label class="accessibility-setting" for="largeTextSetting">
+                    <span>Aumentar tamaño del texto</span>
+                    <input type="checkbox" id="largeTextSetting">
+                </label>
+                <label class="accessibility-setting" for="reducedMotionSetting">
+                    <span>Reducir animaciones</span>
+                    <input type="checkbox" id="reducedMotionSetting">
+                </label>
+            </section>
+            <section class="settings-section" id="adminManagementSection" hidden>
+                <h3 class="card-title">Administración</h3>
+                <p class="modal-subtitle">Ingresá el UUID de una cuenta existente para darle permisos de administrador.</p>
+                <form class="admin-assign-form" id="assignAdminForm">
+                    <label class="input-label" for="adminUserIdInput">UUID del usuario</label>
+                    <input class="text-input" id="adminUserIdInput" type="text" autocomplete="off" maxlength="36" placeholder="00000000-0000-0000-0000-000000000000" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" required>
+                    <button class="btn btn-primary" id="assignAdminBtn" type="submit">Hacer administrador</button>
+                </form>
+                <p class="modal-subtitle" id="adminManagementStatus" role="status" aria-live="polite"></p>
             </section>
             <div class="settings-section">
                 <h3 class="card-title">Tema visual</h3>
@@ -1405,6 +1472,26 @@
 
             <section class="card">
                 <div class="card-header">
+                    <div>
+                        <h2 class="card-title">📈 Historial y estadísticas</h2>
+                        <p class="weekly-stat-description">Tus sesiones y actividad de lectura</p>
+                    </div>
+                    <label class="input-label" for="readingInsightsRange">
+                        Período
+                        <select id="readingInsightsRange" class="text-input" aria-label="Período de estadísticas">
+                            <option value="7">7 días</option>
+                            <option value="30" selected>30 días</option>
+                            <option value="90">90 días</option>
+                            <option value="365">12 meses</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="goals-list" id="readingInsightsSummary" aria-live="polite"></div>
+                <div class="reading-session-list" id="readingSessionHistory"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
                     <h2 class="card-title">🏅 Insignias y logros</h2>
                     <button type="button" class="badge-count" id="badgesCount" aria-controls="badgesGrid" aria-expanded="false" title="Mostrar todas las insignias">0/58</button>
                 </div>
@@ -1476,6 +1563,39 @@
 
         <!-- PESTAÑA 6: SOCIAL -->
         <div class="tab-panel" id="tab-social">
+            <section class="card" id="readingClubsSection">
+                <div class="card-header">
+                    <h2 class="card-title">📚 Clubes de lectura</h2>
+                    <button type="button" class="btn-mini-pill" id="refreshReadingClubsBtn">Actualizar</button>
+                </div>
+                <p class="modal-subtitle">Tu código para recibir invitaciones:
+                    <span class="club-code-value" id="myReaderCode">—</span>
+                    <button type="button" class="btn-mini-pill" id="copyReaderCodeBtn" disabled>Copiar</button>
+                </p>
+                <form class="form-grid" id="createReadingClubForm">
+                    <h3 class="card-title">Crear club</h3>
+                    <label class="input-label" for="newClubName">Nombre del club</label>
+                    <input class="text-input" id="newClubName" type="text" maxlength="60" required placeholder="Lectores de fantasía">
+                    <label class="input-label" for="newClubBookTitle">Libro que van a leer</label>
+                    <input class="text-input" id="newClubBookTitle" type="text" maxlength="160" required placeholder="Título del libro">
+                    <label class="input-label" for="newClubBookAuthor">Autor/a (opcional)</label>
+                    <input class="text-input" id="newClubBookAuthor" type="text" maxlength="160" placeholder="Autor/a">
+                    <button type="submit" class="btn btn-primary">Crear club</button>
+                </form>
+                <section class="settings-section">
+                    <h3 class="card-title">Invitaciones pendientes</h3>
+                    <div class="reading-club-list" id="readingClubInvitations">
+                        <div class="empty-state">Conectate para ver tus invitaciones.</div>
+                    </div>
+                </section>
+                <section class="settings-section">
+                    <h3 class="card-title">Mis clubes</h3>
+                    <div class="reading-club-list" id="readingClubsList">
+                        <div class="empty-state">Conectate para ver tus clubes.</div>
+                    </div>
+                </section>
+                <p class="modal-subtitle" id="readingClubsStatus" role="status" aria-live="polite"></p>
+            </section>
             <section class="card">
                 <div class="card-header">
                     <h2 class="card-title">📚 Lecturas comenzadas</h2>
@@ -1536,10 +1656,40 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
         let currentUser = null;
+        let isAdmin = false;
+        const adminManagementSection = document.getElementById('adminManagementSection');
+        function setCloudSyncStatus(message) {
+            document.getElementById('cloudSyncStatus').textContent = message;
+        }
+        async function refreshAdminManagement(user) {
+            isAdmin = false;
+            adminManagementSection.hidden = true;
+            if (!sb || !user) return;
+            try {
+                const { data, error } = await sb.rpc('is_admin');
+                if (error) throw error;
+                if (currentUser?.id === user.id) {
+                    isAdmin = data === true;
+                    adminManagementSection.hidden = !isAdmin;
+                    renderSocialPosts();
+                    renderCommunityFeed();
+                }
+            } catch (error) {
+                console.error('No se pudo verificar el rol de administrador:', error);
+                if (currentUser?.id === user.id) showToast('No se pudo verificar si tu cuenta es administradora');
+            }
+        }
         function updateGoogleAuthUI() {
             const label = document.getElementById('googleSyncButtonLabel');
             const status = document.getElementById('googleSyncStatus');
             document.getElementById('loginAlert').hidden = Boolean(currentUser);
+            if (!currentUser) {
+                isAdmin = false;
+                adminManagementSection.hidden = true;
+                setCloudSyncStatus(navigator.onLine ? 'Progreso guardado solo en este celular.' : 'Sin conexión · cambios guardados en este dispositivo.');
+            } else if (!navigator.onLine) {
+                setCloudSyncStatus('Sin conexión · cambios pendientes de sincronización.');
+            }
             if (currentUser) {
                 label.textContent = `✓ Conectado (${currentUser.email}) · Salir`;
                 status.textContent = `Sincronizando como ${currentUser.email}.`;
@@ -1637,6 +1787,7 @@
             activeBooks: [createEmptyBook()], activeBookId: '', wishlist: [], finishedBooks: [],
             goals: { dailyMinutes: 30, weeklyPages: 150, yearlyBooks: 12 },
             dailyLog: {}, goalsCelebrated: {}, questRewarded: {}, sharedSocialKeys: [],
+            readingSessions: [], accessibility: { largeText: false, reducedMotion: false },
             badgeUnlockedAt: {},
             removedActiveTotals: { secondsRead: 0, timerSeconds: 0, pages: 0, notes: 0 },
             timerMode: 'up', timerMinutes: 25
@@ -1693,6 +1844,8 @@
             if (!state.goalsCelebrated) state.goalsCelebrated = {};
             if (!state.questRewarded) state.questRewarded = {};
             if (!Array.isArray(state.sharedSocialKeys)) state.sharedSocialKeys = [];
+            if (!Array.isArray(state.readingSessions)) state.readingSessions = [];
+            state.accessibility = { largeText: false, reducedMotion: false, ...(state.accessibility || {}) };
             if (!state.badgeUnlockedAt || typeof state.badgeUnlockedAt !== 'object') state.badgeUnlockedAt = {};
             state.removedActiveTotals = {
                 secondsRead: 0,
@@ -1718,6 +1871,7 @@
             if (currentUser) {
                 syncToCloud().catch(error => {
                     console.error('No se pudo sincronizar con Supabase:', error);
+                    setCloudSyncStatus('Error al sincronizar · tus cambios siguen guardados en este dispositivo.');
                     showToast('No se pudo sincronizar; revisá Supabase y las migraciones de Ranking/Social y Perfil público.');
                 });
             }
@@ -1726,7 +1880,12 @@
         let lastPublicProfileSnapshot = '';
         async function syncToCloud() {
             if (!sb || !currentUser) return;
+            if (!navigator.onLine) {
+                setCloudSyncStatus('Sin conexión · cambios pendientes de sincronización.');
+                return;
+            }
             const userId = currentUser.id;
+            setCloudSyncStatus('Sincronizando cambios…');
             const { error: stateError } = await sb.from('user_states').upsert({
                 user_id: currentUser.id,
                 data: state,
@@ -1784,6 +1943,7 @@
                 if (profileError) throw profileError;
                 lastPublicProfileSnapshot = snapshotKey;
             }
+            setCloudSyncStatus(`Sincronizado · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
         }
 
         function getRankedPagesRead() {
@@ -1874,6 +2034,338 @@
             }
         }
 
+        function urlBase64ToUint8Array(value) {
+            const padding = '='.repeat((4 - value.length % 4) % 4);
+            const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const raw = atob(base64);
+            return Uint8Array.from(raw, character => character.charCodeAt(0));
+        }
+        async function loadPushPreferences() {
+            const status = document.getElementById('pushPreferencesStatus');
+            if (!sb || !currentUser) {
+                status.textContent = 'Conectate con Google para configurar notificaciones.';
+                return;
+            }
+            try {
+                const userId = currentUser.id;
+                const [{ data: reminder, error: reminderError }, { data: subscription, error: subscriptionError }] = await Promise.all([
+                    sb.from('reading_reminders').select('enabled,reminder_time').eq('user_id', userId).maybeSingle(),
+                    sb.from('push_subscriptions').select('comments_enabled').eq('user_id', userId).limit(1).maybeSingle()
+                ]);
+                if (reminderError) throw reminderError;
+                if (subscriptionError) throw subscriptionError;
+                if (currentUser?.id !== userId) return;
+                document.getElementById('readingReminderEnabled').checked = Boolean(reminder?.enabled);
+                document.getElementById('readingReminderTime').value = String(reminder?.reminder_time || '20:00').slice(0, 5);
+                document.getElementById('commentPushEnabled').checked = subscription?.comments_enabled ?? true;
+                status.textContent = typeof Notification !== 'undefined' && Notification.permission === 'granted'
+                    ? 'Permiso de notificaciones concedido. Guardá para activar este dispositivo.'
+                    : 'Activá las notificaciones para recibir recordatorios y avisos de comentarios.';
+            } catch (error) {
+                console.error('No se pudieron cargar las preferencias de notificación:', error);
+                status.textContent = 'No se pudieron cargar tus preferencias. Aplicá la migración de clubes y notificaciones.';
+            }
+        }
+        document.getElementById('savePushPreferencesBtn').addEventListener('click', async () => {
+            const button = document.getElementById('savePushPreferencesBtn');
+            const status = document.getElementById('pushPreferencesStatus');
+            const reminderEnabled = document.getElementById('readingReminderEnabled').checked;
+            const commentsEnabled = document.getElementById('commentPushEnabled').checked;
+            const reminderTime = document.getElementById('readingReminderTime').value;
+            if (!sb || !currentUser) {
+                status.textContent = 'Conectate con Google antes de activar notificaciones.';
+                return;
+            }
+            if (reminderEnabled && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
+                status.textContent = 'Elegí un horario válido para el recordatorio.';
+                return;
+            }
+            button.disabled = true;
+            status.textContent = 'Guardando preferencias…';
+            try {
+                const userId = currentUser.id;
+                const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+                if (!reminderEnabled && !commentsEnabled) {
+                    const { error: commentsError } = await sb.from('push_subscriptions')
+                        .update({ comments_enabled: false })
+                        .eq('user_id', userId);
+                    if (commentsError) throw commentsError;
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    const subscription = await registration?.pushManager.getSubscription();
+                    if (subscription) {
+                        const { error } = await sb.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint);
+                        if (error) throw error;
+                        await subscription.unsubscribe();
+                    }
+                    const { error } = await sb.rpc('save_reading_reminder', {
+                        p_enabled: false,
+                        p_reminder_time: reminderTime || '20:00',
+                        p_timezone: timezone
+                    });
+                    if (error) throw error;
+                    status.textContent = 'Preferencias guardadas; no recibirás notificaciones en este dispositivo.';
+                    return;
+                }
+                if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window) || !window.isSecureContext) {
+                    throw new Error('Este navegador no permite notificaciones push. Usá la app instalada en un navegador compatible.');
+                }
+                const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
+                    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+                if (isIos && !installed) {
+                    throw new Error('En iPhone/iPad primero agregá CREABLE a la pantalla de inicio desde Configuración.');
+                }
+                const permission = Notification.permission === 'granted'
+                    ? 'granted'
+                    : await Notification.requestPermission();
+                if (permission !== 'granted') throw new Error('No se concedió permiso para mostrar notificaciones.');
+
+                const { data: config, error: configError } = await sb.functions.invoke('push-config');
+                if (configError) throw configError;
+                if (!config?.publicKey) throw new Error('Falta configurar la clave pública VAPID en el servidor.');
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription()
+                    || await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(config.publicKey)
+                    });
+                const { error: subscriptionError } = await sb.from('push_subscriptions').upsert({
+                    endpoint: subscription.endpoint,
+                    user_id: userId,
+                    subscription: subscription.toJSON(),
+                    comments_enabled: commentsEnabled
+                }, { onConflict: 'endpoint' });
+                if (subscriptionError) throw subscriptionError;
+                const { error: commentsError } = await sb.from('push_subscriptions')
+                    .update({ comments_enabled: commentsEnabled })
+                    .eq('user_id', userId);
+                if (commentsError) throw commentsError;
+                const { error: reminderError } = await sb.rpc('save_reading_reminder', {
+                    p_enabled: reminderEnabled,
+                    p_reminder_time: reminderTime || '20:00',
+                    p_timezone: timezone
+                });
+                if (reminderError) throw reminderError;
+                status.textContent = reminderEnabled
+                    ? `Notificaciones activas. Te recordaremos cada día a las ${reminderTime}.`
+                    : 'Avisos de comentarios activados en este dispositivo.';
+            } catch (error) {
+                console.error('No se pudieron guardar las preferencias de notificación:', error);
+                status.textContent = error instanceof Error ? error.message : 'No se pudieron activar las notificaciones.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.getElementById('disablePushBtn').addEventListener('click', async () => {
+            const status = document.getElementById('pushPreferencesStatus');
+            if (!sb || !currentUser) {
+                status.textContent = 'Conectate con Google para desactivar este dispositivo.';
+                return;
+            }
+            try {
+                const registration = await navigator.serviceWorker.getRegistration();
+                const subscription = await registration?.pushManager.getSubscription();
+                if (subscription) {
+                    const { error } = await sb.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint);
+                    if (error) throw error;
+                    await subscription.unsubscribe();
+                }
+                status.textContent = 'Notificaciones desactivadas en este dispositivo. El horario guardado no cambió.';
+            } catch (error) {
+                console.error('No se pudieron desactivar las notificaciones:', error);
+                status.textContent = 'No se pudieron desactivar las notificaciones de este dispositivo.';
+            }
+        });
+
+        async function renderReadingClubs() {
+            const codeEl = document.getElementById('myReaderCode');
+            const invitationsEl = document.getElementById('readingClubInvitations');
+            const clubsEl = document.getElementById('readingClubsList');
+            const status = document.getElementById('readingClubsStatus');
+            if (!sb || !currentUser) {
+                codeEl.textContent = '—';
+                document.getElementById('copyReaderCodeBtn').disabled = true;
+                invitationsEl.innerHTML = '<div class="empty-state">Conectate con Google para usar clubes.</div>';
+                clubsEl.innerHTML = '<div class="empty-state">Conectate con Google para usar clubes.</div>';
+                return;
+            }
+            const userId = currentUser.id;
+            status.textContent = 'Cargando clubes…';
+            try {
+                const [codeResult, membersResult, invitationsResult] = await Promise.all([
+                    sb.rpc('get_my_reader_user_code'),
+                    sb.from('reading_club_members').select('club_id,role,reading_clubs(id,name,book_title,book_author,created_by)').eq('user_id', userId),
+                    sb.from('reading_club_invitations').select('id,club_id,inviter_id,created_at,reading_clubs(name,book_title)').eq('invitee_id', userId).eq('status', 'pending').order('created_at', { ascending: false })
+                ]);
+                if (codeResult.error) throw codeResult.error;
+                if (membersResult.error) throw membersResult.error;
+                if (invitationsResult.error) throw invitationsResult.error;
+                if (currentUser?.id !== userId) return;
+
+                const code = String(codeResult.data || '');
+                codeEl.textContent = code || 'No disponible';
+                document.getElementById('copyReaderCodeBtn').disabled = !code;
+                const invitations = invitationsResult.data || [];
+                invitationsEl.innerHTML = invitations.length ? invitations.map(invitation => {
+                    const club = Array.isArray(invitation.reading_clubs) ? invitation.reading_clubs[0] : invitation.reading_clubs;
+                    return `<div class="reading-club-item reading-session-item">
+                        <strong>${escapeHtml(club?.name || 'Club')}</strong>
+                        <span>Lectura: ${escapeHtml(club?.book_title || 'Libro')}</span>
+                        <div class="finished-actions-row">
+                            <button type="button" class="btn-mini-pill" data-respond-club-invite="${escapeHtml(invitation.id)}" data-accept-invite="true">Aceptar</button>
+                            <button type="button" class="btn-mini-pill" data-respond-club-invite="${escapeHtml(invitation.id)}" data-accept-invite="false">Rechazar</button>
+                        </div>
+                    </div>`;
+                }).join('') : '<div class="empty-state">No tenés invitaciones pendientes.</div>';
+
+                const clubs = (membersResult.data || []).map(membership => ({
+                    ...membership,
+                    club: Array.isArray(membership.reading_clubs) ? membership.reading_clubs[0] : membership.reading_clubs
+                })).filter(item => item.club);
+                const details = await Promise.all(clubs.map(async item => {
+                    const club = item.club;
+                    const [progressResult, commentsResult] = await Promise.all([
+                        sb.rpc('get_reading_club_progress', { p_club_id: club.id }),
+                        sb.from('reading_club_comments').select('id,user_id,author_name,comment,created_at').eq('club_id', club.id).order('created_at', { ascending: false }).limit(30)
+                    ]);
+                    if (progressResult.error) throw progressResult.error;
+                    if (commentsResult.error) throw commentsResult.error;
+                    return { ...club, progress: progressResult.data || [], comments: commentsResult.data || [] };
+                }));
+                if (currentUser?.id !== userId) return;
+                clubsEl.innerHTML = details.length ? details.map(club => {
+                    const totalPages = club.progress.reduce((sum, member) => sum + Math.max(0, Number(member.total_pages) || 0), 0);
+                    const pagesRead = club.progress.reduce((sum, member) => sum + Math.max(0, Number(member.current_page) || 0), 0);
+                    const groupPercent = totalPages ? Math.min(100, Math.round(pagesRead / totalPages * 100)) : 0;
+                    const progressHtml = club.progress.map(member => {
+                        const currentPage = Math.max(0, Number(member.current_page) || 0);
+                        const bookPages = Math.max(0, Number(member.total_pages) || 0);
+                        const percent = bookPages ? Math.min(100, Math.round(currentPage / bookPages * 100)) : 0;
+                        return `<div class="club-progress-item">
+                            <strong>${escapeHtml(member.reader_name || 'Lector')}</strong>
+                            <span>${currentPage} / ${bookPages || '—'} páginas · ${percent}% · ${formatDuration(member.reading_seconds || 0)}</span>
+                        </div>`;
+                    }).join('');
+                    const commentsHtml = club.comments.length ? [...club.comments].reverse().map(comment => `
+                        <div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment)}</div>
+                    `).join('') : '<div class="reader-profile-empty">Todavía no hay comentarios en este club.</div>';
+                    return `<article class="reading-club-card" data-club-id="${escapeHtml(club.id)}">
+                        <h3>${escapeHtml(club.name)}</h3>
+                        <p class="modal-subtitle">📖 ${escapeHtml(club.book_title)}${club.book_author ? ` · ${escapeHtml(club.book_author)}` : ''}</p>
+                        <p class="modal-subtitle">${pagesRead} de ${totalPages || '—'} páginas grupales · ${groupPercent}% · ${club.progress.length} miembros</p>
+                        <div class="club-progress-list">${progressHtml || '<div class="empty-state">Todavía no hay progreso para este libro.</div>'}</div>
+                        <form class="settings-control-row" data-invite-to-club="${escapeHtml(club.id)}">
+                            <input class="text-input" name="userCode" type="text" maxlength="6" pattern="[A-HJ-NP-Z]{3}[0-9]{3}" placeholder="Código ABC123" aria-label="Código de usuario para invitar" required>
+                            <button type="submit" class="btn btn-secondary">Invitar</button>
+                        </form>
+                        <div class="community-comments">${commentsHtml}</div>
+                        <form class="community-comment-form" data-club-comment="${escapeHtml(club.id)}">
+                            <input class="text-input" name="comment" type="text" maxlength="600" placeholder="Comentá sobre esta lectura..." aria-label="Comentario del club" required>
+                            <button type="submit" class="btn btn-secondary">Enviar</button>
+                        </form>
+                    </article>`;
+                }).join('') : '<div class="empty-state">Todavía no pertenecés a ningún club. Creá uno o aceptá una invitación.</div>';
+                status.textContent = '';
+            } catch (error) {
+                console.error('No se pudieron cargar los clubes:', error);
+                status.textContent = 'No se pudieron cargar los clubes. Aplicá la migración de clubes y perfiles públicos.';
+            }
+        }
+        document.getElementById('copyReaderCodeBtn').addEventListener('click', async () => {
+            const code = document.getElementById('myReaderCode').textContent;
+            if (!code || code === '—' || code === 'No disponible') return;
+            try {
+                await navigator.clipboard.writeText(code);
+                showToast('Código copiado');
+            } catch (error) {
+                console.error('No se pudo copiar el código de usuario:', error);
+                showToast('No se pudo copiar el código');
+            }
+        });
+        document.getElementById('createReadingClubForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!sb || !currentUser) {
+                showToast('Conectate con Google para crear un club');
+                return;
+            }
+            const form = event.currentTarget;
+            const submit = form.querySelector('[type="submit"]');
+            submit.disabled = true;
+            try {
+                const { error } = await sb.rpc('create_reading_club', {
+                    p_name: document.getElementById('newClubName').value.trim(),
+                    p_book_title: document.getElementById('newClubBookTitle').value.trim(),
+                    p_book_author: document.getElementById('newClubBookAuthor').value.trim()
+                });
+                if (error) throw error;
+                form.reset();
+                showToast('Club creado');
+                await renderReadingClubs();
+            } catch (error) {
+                console.error('No se pudo crear el club:', error);
+                showToast('No se pudo crear el club. Revisá sus datos y la migración de clubes.');
+            } finally {
+                submit.disabled = false;
+            }
+        });
+        document.getElementById('readingClubInvitations').addEventListener('click', async event => {
+            const button = event.target.closest('[data-respond-club-invite]');
+            if (!button || !sb || !currentUser) return;
+            button.disabled = true;
+            try {
+                const { error } = await sb.rpc('respond_to_reading_club_invitation', {
+                    p_invitation_id: button.dataset.respondClubInvite,
+                    p_accept: button.dataset.acceptInvite === 'true'
+                });
+                if (error) throw error;
+                showToast(button.dataset.acceptInvite === 'true' ? 'Te uniste al club' : 'Invitación rechazada');
+                await renderReadingClubs();
+            } catch (error) {
+                console.error('No se pudo responder a la invitación:', error);
+                showToast('No se pudo responder a la invitación');
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.getElementById('readingClubsList').addEventListener('submit', async event => {
+            const inviteForm = event.target.closest('[data-invite-to-club]');
+            const commentForm = event.target.closest('[data-club-comment]');
+            if (!inviteForm && !commentForm) return;
+            event.preventDefault();
+            if (!sb || !currentUser) return;
+            const form = inviteForm || commentForm;
+            const submit = form.querySelector('[type="submit"]');
+            submit.disabled = true;
+            try {
+                if (inviteForm) {
+                    const { error } = await sb.rpc('invite_to_reading_club', {
+                        p_club_id: inviteForm.dataset.inviteToClub,
+                        p_user_code: inviteForm.elements.userCode.value.trim().toUpperCase()
+                    });
+                    if (error) throw error;
+                    inviteForm.reset();
+                    showToast('Invitación enviada');
+                } else {
+                    const { error } = await sb.from('reading_club_comments').insert({
+                        club_id: commentForm.dataset.clubComment,
+                        user_id: currentUser.id,
+                        author_name: state.userName || 'Lector',
+                        comment: commentForm.elements.comment.value.trim()
+                    });
+                    if (error) throw error;
+                    commentForm.reset();
+                    showToast('Comentario publicado en el club');
+                }
+                await renderReadingClubs();
+            } catch (error) {
+                console.error('No se pudo actualizar el club:', error);
+                showToast(inviteForm ? 'No se pudo enviar la invitación. Verificá el código.' : 'No se pudo publicar el comentario.');
+            } finally {
+                submit.disabled = false;
+            }
+        });
+        document.getElementById('refreshReadingClubsBtn').addEventListener('click', renderReadingClubs);
+
         function getGoogleFirstName(user) {
             const metadata = user.user_metadata || {};
             const googleIdentity = user.identities?.find(identity => identity.provider === 'google')?.identity_data || {};
@@ -1891,12 +2383,14 @@
         function renderCurrentState() {
             activeThemeId = THEMES[state.theme] ? state.theme : 'fantasia';
             applyTheme(activeThemeId, false);
+            applyAccessibilitySettings();
             renderGreeting();
             renderBookTracker();
             renderWishlist();
             renderFinished();
             renderGoals();
             renderGamification();
+            renderReadingInsights();
             if (state.userName) onboardingModal.classList.remove('show');
             else onboardingModal.classList.add('show');
         }
@@ -1904,11 +2398,15 @@
         function restoreLocalState() {
             stopSocialNotifications();
             currentUser = null;
+            lastPublicProfileSnapshot = '';
             state = loadState();
             ensureState();
             updateStreak();
             updateGoogleAuthUI();
             renderCurrentState();
+            renderReadingClubs();
+            renderSocialPosts();
+            renderCommunityFeed();
         }
 
         async function loadFromCloud() {
@@ -1922,9 +2420,11 @@
             }
 
             const user = session.user;
+            if (currentUser?.id !== user.id) lastPublicProfileSnapshot = '';
             currentUser = user;
             startSocialNotifications();
             updateGoogleAuthUI();
+            refreshAdminManagement(user);
             state = readStoredState(userStorageKey(user.id)) || createFreshState();
             const { data, error } = await sb.from('user_states')
                 .select('data')
@@ -1943,14 +2443,17 @@
                 await syncToCloud();
             } catch (syncError) {
                 syncFailed = true;
+                setCloudSyncStatus('Error al sincronizar · tus cambios siguen guardados en este dispositivo.');
                 console.error('No se pudo sincronizar la biblioteca o el ranking:', syncError);
             }
+            if (!navigator.onLine) setCloudSyncStatus('Sin conexión · cambios pendientes de sincronización.');
             if (currentUser?.id !== user.id) return;
             localStorage.setItem(userStorageKey(user.id), JSON.stringify(state));
             renderCurrentState();
             showToast(syncFailed
                 ? 'No se pudo sincronizar todo; revisá Supabase y las migraciones de Ranking/Social y Perfil público'
-                : data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
+                : !navigator.onLine ? 'Sin conexión; los cambios se sincronizarán al volver'
+                    : data?.data ? '☁️ Biblioteca sincronizada' : '☁️ Datos de esta cuenta preparados');
         }
 
         async function refreshCurrentUser() {
@@ -2268,13 +2771,13 @@
                         ${post.details ? `<div class="community-comment">${escapeHtml(post.details)}</div>` : ''}
                         ${post.post_type === 'book_started' ? `
                             <div class="community-comments">
-                                ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id ? ` <button type="button" class="btn-mini-pill" data-delete-social-post-comment="${escapeHtml(comment.id)}">Borrar</button>` : ''}</div>`).join('')}
+                                ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id || isAdmin ? ` <button type="button" class="btn-mini-pill" data-delete-social-post-comment="${escapeHtml(comment.id)}">${isAdmin && currentUser?.id !== comment.user_id ? 'Borrar comentario' : 'Borrar'}</button>` : ''}</div>`).join('')}
                             </div>
                             <div class="community-comment-form">
                                 <input type="text" class="text-input" maxlength="400" placeholder="Comentá esta lectura..." aria-label="Comentá esta lectura">
                                 <button type="button" class="btn btn-secondary" data-comment-social-post="${escapeHtml(post.id)}">Enviar</button>
                             </div>` : ''}
-                        ${currentUser?.id === post.user_id ? `<button type="button" class="btn-mini-pill" data-delete-social-post="${escapeHtml(post.id)}">🗑️ Borrar mi publicación</button>` : ''}
+                        ${currentUser?.id === post.user_id || isAdmin ? `<button type="button" class="btn-mini-pill" data-delete-social-post="${escapeHtml(post.id)}">🗑️ ${isAdmin && currentUser?.id !== post.user_id ? 'Borrar publicación' : 'Borrar mi publicación'}</button>` : ''}
                     </article>`;
                 }).join('') : '<div class="empty-state">Todavía no hay publicaciones.</div>';
                 startedEl.innerHTML = renderPosts(posts.filter(post => post.post_type === 'book_started'));
@@ -2285,7 +2788,7 @@
                     if (await addCommentToSocialPost(button.dataset.commentSocialPost, input.value)) await renderSocialPosts();
                 }));
                 startedEl.querySelectorAll('[data-delete-social-post-comment]').forEach(button => button.addEventListener('click', async () => {
-                    if (await deleteOwnedSocialRow('social_post_comments', button.dataset.deleteSocialPostComment, 'este comentario')) await renderSocialPosts();
+                    if (await deleteSocialRow('social_post_comments', button.dataset.deleteSocialPostComment, 'este comentario')) await renderSocialPosts();
                 }));
             } catch (error) {
                 console.error('No se pudo cargar Social:', error);
@@ -2366,17 +2869,19 @@
             showToast('💬 Comentario publicado');
             return true;
         }
-        async function deleteOwnedSocialRow(table, id, label) {
+        async function deleteSocialRow(table, id, label) {
             if (!sb || !currentUser) {
                 showToast('Conectate con Google para borrar tu publicación');
                 return false;
             }
             if (!window.confirm(`¿Querés borrar ${label}?`)) return false;
             try {
-                const { data, error } = await sb.from(table).delete().eq('id', id).eq('user_id', currentUser.id).select('id').maybeSingle();
+                let query = sb.from(table).delete().eq('id', id);
+                if (!isAdmin) query = query.eq('user_id', currentUser.id);
+                const { data, error } = await query.select('id').maybeSingle();
                 if (error) throw error;
                 if (!data) {
-                    showToast('No se encontró tu publicación para borrar.');
+                    showToast('No se encontró el contenido o no tenés permiso para borrarlo.');
                     return false;
                 }
                 showToast('Publicación borrada');
@@ -2388,13 +2893,13 @@
             }
         }
         async function deleteSocialPost(id) {
-            if (await deleteOwnedSocialRow('social_posts', id, 'esta publicación de Social')) await renderSocialPosts();
+            if (await deleteSocialRow('social_posts', id, 'esta publicación de Social')) await renderSocialPosts();
         }
         async function deleteCommunityReview(id) {
-            if (await deleteOwnedSocialRow('public_reviews', id, 'esta reseña')) await renderCommunityFeed();
+            if (await deleteSocialRow('public_reviews', id, 'esta reseña')) await renderCommunityFeed();
         }
         async function deleteReviewComment(id) {
-            if (await deleteOwnedSocialRow('review_comments', id, 'este comentario')) await renderCommunityFeed();
+            if (await deleteSocialRow('review_comments', id, 'este comentario')) await renderCommunityFeed();
         }
         async function updateCommunityReviewCover(reviewId, value) {
             if (!sb || !currentUser) {
@@ -2458,10 +2963,13 @@
                 const tab = btn.dataset.tab;
                 document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
                 document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const reduceMotion = state.accessibility?.reducedMotion
+                    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
                 if (tab === 'badges') renderGamification();
                 if (tab === 'community') renderCommunityLeaderboard();
                 if (tab === 'social') {
+                    renderReadingClubs();
                     renderSocialPosts();
                     renderCommunityFeed();
                 }
@@ -2491,6 +2999,13 @@
         });
 
         const themeModal = document.getElementById('themeModal');
+        function applyAccessibilitySettings() {
+            const settings = state.accessibility || {};
+            document.documentElement.dataset.fontScale = settings.largeText ? 'large' : 'normal';
+            document.documentElement.dataset.reducedMotion = settings.reducedMotion ? 'true' : 'false';
+            document.getElementById('largeTextSetting').checked = Boolean(settings.largeText);
+            document.getElementById('reducedMotionSetting').checked = Boolean(settings.reducedMotion);
+        }
         function applyTheme(id, persist = true) {
             const t = THEMES[id] || THEMES.fantasia;
             activeThemeId = t.id;
@@ -2498,6 +3013,52 @@
             if (persist) { state.theme = t.id; saveState(); showToast(`Tema: ${t.name}`); }
             renderQuote(false);
         }
+        let deferredInstallPrompt = null;
+        function renderInstallControls() {
+            const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
+                || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const button = document.getElementById('installAppBtn');
+            const status = document.getElementById('installAppStatus');
+            button.hidden = installed || isIos || !deferredInstallPrompt;
+            if (installed) {
+                status.textContent = 'CREABLE ya está instalada en este dispositivo.';
+            } else if (isIos) {
+                status.textContent = 'En Safari, tocá Compartir y elegí “Agregar a pantalla de inicio”. Luego vas a poder abrir CREABLE como una app.';
+            } else if (deferredInstallPrompt) {
+                status.textContent = 'Instalá CREABLE para abrirla desde la pantalla de inicio.';
+            } else {
+                status.textContent = 'Si tu navegador lo permite, usá su menú para instalar la app o agregarla a la pantalla de inicio.';
+            }
+        }
+        window.addEventListener('beforeinstallprompt', event => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            renderInstallControls();
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            renderInstallControls();
+        });
+        document.getElementById('installAppBtn').addEventListener('click', async () => {
+            if (!deferredInstallPrompt) {
+                renderInstallControls();
+                return;
+            }
+            await deferredInstallPrompt.prompt();
+            const result = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            if (result.outcome === 'accepted') showToast('CREABLE se está instalando');
+            renderInstallControls();
+        });
+        document.getElementById('readingInsightsRange').addEventListener('change', renderReadingInsights);
+        ['largeTextSetting', 'reducedMotionSetting'].forEach(id => {
+            document.getElementById(id).addEventListener('change', event => {
+                state.accessibility[id === 'largeTextSetting' ? 'largeText' : 'reducedMotion'] = event.currentTarget.checked;
+                applyAccessibilitySettings();
+                saveState();
+            });
+        });
         document.getElementById('openThemeModalBtn').addEventListener('click', () => {
             const list = document.getElementById('themeList');
             list.innerHTML = Object.values(THEMES).map(t => `
@@ -2506,9 +3067,47 @@
                     <span style="flex:1;"><strong style="display:block;font-size:0.9rem;">${t.name}</strong><small style="color:var(--text-secondary);">${t.desc}</small></span>
                 </button>`).join('');
             list.querySelectorAll('[data-tid]').forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.tid, true); themeModal.classList.remove('show'); }));
+            applyAccessibilitySettings();
+            renderReadingInsights();
+            renderInstallControls();
+            loadPushPreferences();
             themeModal.classList.add('show');
         });
         document.getElementById('closeThemeModalBtn').addEventListener('click', () => themeModal.classList.remove('show'));
+        document.getElementById('assignAdminForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const input = document.getElementById('adminUserIdInput');
+            const button = document.getElementById('assignAdminBtn');
+            const status = document.getElementById('adminManagementStatus');
+            const userId = input.value.trim();
+            if (!sb || !currentUser || !isAdmin) {
+                showToast('Conectate con una cuenta administradora para asignar el rol');
+                return;
+            }
+            if (!input.checkValidity()) {
+                input.reportValidity();
+                return;
+            }
+            button.disabled = true;
+            status.textContent = 'Asignando permisos…';
+            try {
+                const { error } = await sb.from('admin_users').insert({ user_id: userId });
+                if (error?.code === '23505') {
+                    status.textContent = 'Esa cuenta ya es administradora.';
+                    return;
+                }
+                if (error) throw error;
+                input.value = '';
+                status.textContent = 'Permisos de administrador asignados.';
+                showToast('Usuario agregado como administrador');
+            } catch (error) {
+                console.error('No se pudo asignar el rol de administrador:', error);
+                status.textContent = 'No se pudo asignar el rol. Verificá la policy RLS de admin_users.';
+                showToast('No se pudo hacer administrador al usuario');
+            } finally {
+                button.disabled = false;
+            }
+        });
 
         /* ==========================================================
            4. GAMIFICACIÓN: XP, NIVELES, MISIONES, HEATMAP & INSIGNIAS
@@ -2587,6 +3186,37 @@
             });
             document.getElementById('weeklyStats').innerHTML = days.join('');
             document.getElementById('weeklyTotals').textContent = `${totalMinutes} min · ${totalPages} pág.`;
+        }
+        function renderReadingInsights() {
+            const days = Math.max(1, Number(document.getElementById('readingInsightsRange').value) || 30);
+            const cutoff = new Date();
+            cutoff.setHours(0, 0, 0, 0);
+            cutoff.setDate(cutoff.getDate() - days + 1);
+            const cutoffKey = isoOf(cutoff);
+            const today = todayISO();
+            const dailyRows = Object.entries(state.dailyLog || {})
+                .filter(([date]) => date >= cutoffKey && date <= today)
+                .map(([, activity]) => activity);
+            const pages = dailyRows.reduce((total, row) => total + Math.max(0, Number(row.p) || 0), 0);
+            const seconds = dailyRows.reduce((total, row) => total + Math.max(0, Number(row.r) || 0), 0);
+            const daysRead = dailyRows.filter(row => Number(row.r) > 0 || Number(row.p) > 0).length;
+            const booksRead = state.finishedBooks.filter(book => book.finishDate >= cutoffKey && book.finishDate <= today).length;
+            const since = cutoff.getTime();
+            const sessions = (state.readingSessions || [])
+                .filter(session => new Date(session.startedAt).getTime() >= since)
+                .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
+            const sessionSeconds = sessions.reduce((total, session) => total + Math.max(0, Number(session.seconds) || 0), 0);
+            document.getElementById('readingInsightsSummary').innerHTML = `
+                <p>En ${days} días: <strong>${booksRead}</strong> libros terminados · <strong>${pages}</strong> páginas · <strong>${formatDuration(seconds)}</strong> leídos · <strong>${daysRead}</strong> días con actividad · <strong>${sessions.length}</strong> sesiones registradas (${formatDuration(sessionSeconds)}).</p>`;
+            const list = document.getElementById('readingSessionHistory');
+            list.innerHTML = sessions.length ? sessions.slice(0, 20).map(session => {
+                const date = new Date(session.startedAt);
+                const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
+                return `<div class="reading-session-item">
+                    <strong>${escapeHtml(session.bookTitle || 'Lectura')}</strong>
+                    <span>${escapeHtml(dateLabel)} · ${formatDuration(session.seconds)} · ${Math.max(0, Number(session.pagesRead) || 0)} pág.</span>
+                </div>`;
+            }).join('') : '<div class="empty-state">Las próximas sesiones aparecerán acá cuando pauses o termines el cronómetro.</div>';
         }
         function renderGamification() {
             const totals = calcTotals();
@@ -2886,6 +3516,28 @@
                 elapsedSeconds
             };
         }
+        let activeReadingSession = null;
+        let pendingReadingSessionId = null;
+        function finishReadingSession() {
+            if (!activeReadingSession) return null;
+            const active = activeReadingSession;
+            activeReadingSession = null;
+            if (active.seconds < 1) return null;
+            const session = {
+                id: `session_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
+                bookId: active.bookId,
+                bookTitle: active.bookTitle,
+                startedAt: active.startedAt,
+                endedAt: new Date().toISOString(),
+                seconds: active.seconds,
+                startPage: active.startPage,
+                pagesRead: 0
+            };
+            state.readingSessions.push(session);
+            state.readingSessions = state.readingSessions.slice(-500);
+            renderReadingInsights();
+            return session.id;
+        }
         function showPageRateWarning(result) {
             if (result.rateLimited) {
                 showToast(`Imposible leer "${result.attemptedPages}" páginas en el tiempo transcurrido (${formatDuration(result.elapsedSeconds)}).`);
@@ -2894,6 +3546,7 @@
         const pageProgressModal = document.getElementById('pageProgressModal');
         function closePageProgressModal() {
             pageProgressModal.classList.remove('show');
+            pendingReadingSessionId = null;
         }
         function openPageProgressModal(bookId) {
             const book = state.activeBooks.find(item => item.id === bookId);
@@ -2942,10 +3595,15 @@
                 pageInput.focus();
                 return;
             }
+            if (pendingReadingSessionId) {
+                const session = state.readingSessions.find(item => item.id === pendingReadingSessionId);
+                if (session) session.pagesRead = Math.max(0, book.currentPage - session.startPage);
+            }
             updateStreak();
             saveState();
             renderBookTracker();
             renderGoals();
+            renderReadingInsights();
             closePageProgressModal();
         }
         let pageProgressBookId = null;
@@ -2963,6 +3621,8 @@
         function pauseTimer(askForPage = true) {
             const pausedForSeconds = elapsedSeconds;
             pageProgressBookId = getActiveBook().id;
+            const sessionId = finishReadingSession();
+            pendingReadingSessionId = askForPage && pausedForSeconds >= 60 ? sessionId : null;
             isRunning = false;
             document.body.classList.remove('reading-focus');
             clearInterval(intervalId);
@@ -3014,6 +3674,13 @@
             }
             renderBookTracker();
             renderPageLimitHint(book);
+            activeReadingSession = {
+                bookId: book.id,
+                bookTitle: book.title || 'Lectura sin título',
+                startedAt: new Date().toISOString(),
+                startPage: Math.max(0, Number(book.currentPage) || 0),
+                seconds: 0
+            };
             isRunning = true; lastTickMs = Date.now();
             document.body.classList.add('reading-focus');
             renderPresets(); updateTimerUI();
@@ -3022,15 +3689,21 @@
                 if (d < 1) return; lastTickMs += d * 1000;
                 elapsedSeconds += d;
                 const activeBook = getActiveBook();
+                if (activeReadingSession?.bookId === activeBook.id) activeReadingSession.seconds += d;
                 activeBook.secondsRead = (activeBook.secondsRead || 0) + d;
                 activeBook.timerSeconds = (activeBook.timerSeconds || 0) + d;
                 logReading({ seconds: d, realSeconds: d }); updateStreak();
                 renderPageLimitHint(activeBook);
-                if (elapsedSeconds % 10 === 0) saveState();
+                if (elapsedSeconds % 10 === 0) {
+                    saveState();
+                    renderReadingInsights();
+                }
                 renderGoals(); updateTimerUI();
                 if (timerMode === 'down' && elapsedSeconds >= totalSeconds) {
                     const completedBookId = activeBook.id;
                     const shouldAskForPage = elapsedSeconds >= 60;
+                    const sessionId = finishReadingSession();
+                    pendingReadingSessionId = shouldAskForPage ? sessionId : null;
                     isRunning = false; clearInterval(intervalId);
                     document.body.classList.remove('reading-focus');
                     elapsedSeconds = 0; renderPresets(); saveState(); updateTimerUI();
@@ -3048,6 +3721,8 @@
             else startTimer();
         });
         document.getElementById('resetBtn').addEventListener('click', () => {
+            if (isRunning) finishReadingSession();
+            pendingReadingSessionId = null;
             isRunning = false; clearInterval(intervalId); elapsedSeconds = 0;
             document.body.classList.remove('reading-focus');
             renderPresets(); updateTimerUI(); saveState();
@@ -3619,14 +4294,14 @@
                         ${coverUrl ? `<img class="community-book-cover" src="${escapeHtml(coverUrl)}" alt="Portada de ${escapeHtml(review.book_title || 'libro')}" loading="lazy">` : ''}
                         <div class="community-review-meta">${escapeHtml(review.reader_name || 'Lector')}</div>
                         <div class="community-review-title">${escapeHtml(review.book_title || 'Libro sin título')}</div>
-                        ${currentUser?.id === review.user_id ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ Borrar mi reseña</button>` : ''}
+                        ${currentUser?.id === review.user_id || isAdmin ? `<button type="button" class="btn-mini-pill" data-delete-review="${escapeHtml(review.id)}">🗑️ ${isAdmin && currentUser?.id !== review.user_id ? 'Borrar reseña' : 'Borrar mi reseña'}</button>` : ''}
                         ${!review.cover_url && safeBookCoverUrl(localBook?.coverUrl) ? `<button type="button" class="btn-mini-pill" data-update-review-cover="${escapeHtml(review.id)}">🖼️ Guardar portada en Social</button>` : ''}
                         ${review.book_author ? `<div class="community-review-meta">de ${escapeHtml(review.book_author)}</div>` : ''}
                         <div class="community-review-meta">${Number(review.total_pages) || 0} págs · ${formatDuration(review.total_seconds || 0)}${review.rating ? ` · ★ ${Number(review.rating).toFixed(2)}` : ''}</div>
                         ${review.review ? `<div class="community-comment">${escapeHtml(review.review)}</div>` : ''}
                         ${notes.length ? `<details class="community-notes"><summary>📝 Notas (${notes.length})</summary><div class="community-comments">${notes.map(note => `<div class="community-comment"><strong>Pág. ${escapeHtml(note.page)}:</strong> ${escapeHtml(note.text)}</div>`).join('')}</div></details>` : ''}
                         <div class="community-comments">
-                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id ? ` <button type="button" class="btn-mini-pill" data-delete-review-comment="${escapeHtml(comment.id)}">Borrar</button>` : ''}</div>`).join('')}
+                            ${comments.map(comment => `<div class="community-comment"><strong>${escapeHtml(comment.author_name || 'Lector')}:</strong> ${escapeHtml(comment.comment || '')}${currentUser?.id === comment.user_id || isAdmin ? ` <button type="button" class="btn-mini-pill" data-delete-review-comment="${escapeHtml(comment.id)}">${isAdmin && currentUser?.id !== comment.user_id ? 'Borrar comentario' : 'Borrar'}</button>` : ''}</div>`).join('')}
                         </div>
                         <div class="community-comment-form">
                             <input type="text" class="text-input" maxlength="400" placeholder="Escribí un comentario..." aria-label="Escribí un comentario">
@@ -3928,7 +4603,7 @@
         /* ==========================================================
            9. INICIALIZACIÓN
            ========================================================== */
-        ensureState(); updateStreak(); applyTheme(activeThemeId, false); renderGreeting();
+        ensureState(); updateStreak(); applyTheme(activeThemeId, false); applyAccessibilitySettings(); renderInstallControls(); renderReadingInsights(); renderGreeting();
         renderPresets(); updateTimerUI(); renderBookTracker(); renderWishlist();
         renderFinished(); renderGoals(); renderGamification();
         const musicStreamAudio = document.getElementById('musicStreamAudio');
@@ -4047,6 +4722,21 @@
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(error => console.error('No se pudo registrar el Service Worker:', error));
             });
+        }
+        window.addEventListener('offline', () => setCloudSyncStatus('Sin conexión · cambios pendientes de sincronización.'));
+        window.addEventListener('online', () => {
+            if (!currentUser) {
+                setCloudSyncStatus('Conexión recuperada · progreso guardado solo en este celular.');
+                return;
+            }
+            syncToCloud().catch(error => {
+                console.error('No se pudo sincronizar al recuperar la conexión:', error);
+                setCloudSyncStatus('Error al sincronizar · tus cambios siguen guardados en este dispositivo.');
+            });
+        });
+        const requestedTab = new URLSearchParams(window.location.search).get('tab');
+        if (['home', 'read', 'badges', 'library', 'community', 'social'].includes(requestedTab)) {
+            document.querySelector(`[data-tab="${requestedTab}"]`)?.click();
         }
         if (!state.userName) onboardingModal.classList.add('show');
         loadFromCloud().catch(error => {
